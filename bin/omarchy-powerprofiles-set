@@ -31,6 +31,10 @@ if [[ $action == "autodetect" ]]; then
 fi
 state_file="$state_dir/$action"
 
+# powerprofilesctl can crash Python while the daemon is unavailable. There is
+# nothing to set or persist until the daemon is active again.
+systemctl is-active --quiet power-profiles-daemon.service || exit 0
+
 mapfile -t profiles < <(omarchy-powerprofiles-list)
 
 profile_available() {
